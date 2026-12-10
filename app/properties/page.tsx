@@ -5,17 +5,33 @@ import SiteHeader from '../../components/SiteHeader';
 import SiteFooter from '../../components/SiteFooter';
 import PropertyCard from '../../components/PropertyCard';
 import { useStore } from '../../lib/store';
+import { CATEGORY_LABELS } from '../../lib/data';
+
+type SortKey = 'newest' | 'title' | 'category';
 
 export default function PropertiesPage() {
   const [data] = useStore();
   const [filters, setFilters] = useState({ category: 'all', location: 'all', purpose: 'all' });
+  const [sort, setSort] = useState<SortKey>('newest');
 
-  const shown = data.properties.filter(
-    (item) =>
-      (filters.category === 'all' || item.category === filters.category) &&
-      (filters.location === 'all' || item.location === filters.location || item.location === 'all') &&
-      (filters.purpose === 'all' || item.purpose === filters.purpose),
-  );
+  const shown = data.properties
+    .filter(
+      (item) =>
+        (filters.category === 'all' || item.category === filters.category) &&
+        (filters.location === 'all' || item.location === filters.location || item.location === 'all') &&
+        (filters.purpose === 'all' || item.purpose === filters.purpose),
+    )
+    .slice();
+  // "Newest" is the most recently added listing first — new properties are
+  // added to the top of the list, so reverse order is newest first.
+  if (sort === 'newest') shown.reverse();
+  if (sort === 'title') shown.sort((a, b) => a.title.localeCompare(b.title));
+  if (sort === 'category')
+    shown.sort(
+      (a, b) =>
+        CATEGORY_LABELS[a.category].localeCompare(CATEGORY_LABELS[b.category]) ||
+        a.title.localeCompare(b.title),
+    );
 
   return (
     <>
@@ -79,14 +95,26 @@ export default function PropertiesPage() {
                 <option value="invest">Investing</option>
               </select>
             </label>
+            <label>
+              <span>Sort by</span>
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                aria-label="Sort properties"
+              >
+                <option value="newest">Newest first</option>
+                <option value="title">Title A–Z</option>
+                <option value="category">Category A–Z</option>
+              </select>
+            </label>
             <p className="filter-count" aria-live="polite">
               {shown.length} illustrative {shown.length === 1 ? 'property' : 'properties'}
             </p>
           </form>
           {shown.length ? (
             <div className="property-grid">
-              {shown.map((item) => (
-                <PropertyCard key={item.id} item={item} />
+              {shown.map((item, i) => (
+                <PropertyCard key={item.id} item={item} featured={i === 0} />
               ))}
             </div>
           ) : (

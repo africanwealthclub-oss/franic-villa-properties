@@ -3,6 +3,7 @@
 import { FormEvent, useState } from 'react';
 import SiteHeader from '../../components/SiteHeader';
 import SiteFooter from '../../components/SiteFooter';
+import FaqSection from '../../components/FaqSection';
 import { addEnquiry, useStore } from '../../lib/store';
 
 export default function ContactPage() {
@@ -137,6 +138,42 @@ export default function ContactPage() {
             )}
           </div>
         </section>
+        <section className="section next-section" aria-label="What happens next">
+          <div className="section-top">
+            <div>
+              <p className="eyebrow">
+                <span /> WHAT HAPPENS NEXT
+              </p>
+              <h2>After you get in touch.</h2>
+            </div>
+          </div>
+          <div className="steps-grid">
+            <article className="step-card">
+              <span className="step-number">01</span>
+              <h3>We get back to you</h3>
+              <p>
+                Our team will be in touch shortly to hear what you are looking for.
+              </p>
+            </article>
+            <article className="step-card">
+              <span className="step-number">02</span>
+              <h3>We talk through options</h3>
+              <p>
+                We talk through the options and locations that suit your plans, with clear
+                communication at every step.
+              </p>
+            </article>
+            <article className="step-card">
+              <span className="step-number">03</span>
+              <h3>You decide, no pressure</h3>
+              <p>
+                When you are ready, we help you take the next step — without promises, pressure or
+                rushed decisions.
+              </p>
+            </article>
+          </div>
+        </section>
+        <FaqSection items={data.site.faqs} />
       </main>
       <SiteFooter site={site} />
     </>

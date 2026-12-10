@@ -2,6 +2,7 @@
 
 import SiteHeader from '../../components/SiteHeader';
 import SiteFooter from '../../components/SiteFooter';
+import ProcessSteps from '../../components/ProcessSteps';
 import { useStore } from '../../lib/store';
 
 export default function AboutPage() {
@@ -53,42 +54,47 @@ export default function AboutPage() {
             </p>
           </div>
         </section>
-        <section className="section approach-steps">
+        <section className="section values-section" aria-label="Our values">
           <div className="section-top">
             <div>
               <p className="eyebrow">
-                <span /> HOW WE WORK
+                <span /> OUR VALUES
               </p>
-              <h2>Three steps, one conversation.</h2>
+              <h2>What we stand by.</h2>
             </div>
+            <p className="section-intro">
+              The same approach on every property — whether it is a home, a business space or an
+              investment.
+            </p>
           </div>
-          <div className="steps-grid">
+          <div className="values-grid">
             <article className="step-card">
               <span className="step-number">01</span>
-              <h3>Talk it through</h3>
+              <h3>Property is personal</h3>
               <p>
-                Tell us what you are looking for — a home, a space for business, or an opportunity
-                to invest. We listen first.
+                We start with what matters to you, never with a one-size-fits-all answer.
               </p>
             </article>
             <article className="step-card">
               <span className="step-number">02</span>
-              <h3>Explore together</h3>
-              <p>
-                We talk through the options and locations that suit your plans, with clear
-                communication at every step.
-              </p>
+              <h3>Clear communication</h3>
+              <p>Honest, clear communication at every step, from the first conversation onward.</p>
             </article>
             <article className="step-card">
               <span className="step-number">03</span>
-              <h3>Take the next step</h3>
+              <h3>More human</h3>
               <p>
-                When you are ready, we help you take the next step — without promises, pressure or
-                rushed decisions.
+                Property discovery that feels more informed, more considered and more human.
               </p>
+            </article>
+            <article className="step-card">
+              <span className="step-number">04</span>
+              <h3>No pressure</h3>
+              <p>Without promises, pressure or rushed decisions — you decide when you are ready.</p>
             </article>
           </div>
         </section>
+        <ProcessSteps />
         <section className="location-band">
           <div className="location-photo" role="img" aria-label="Green landscape and open countryside" />
           <div className="location-copy">

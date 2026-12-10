@@ -27,6 +27,18 @@ export type SiteContent = {
   phoneHref: string;
   instagram: string;
   location: string;
+  faqs: FaqItem[];
+  whyPoints: WhyPoint[];
+};
+
+export type FaqItem = {
+  question: string;
+  answer: string;
+};
+
+export type WhyPoint = {
+  title: string;
+  text: string;
 };
 
 export type Enquiry = {
@@ -199,6 +211,53 @@ export const seedProperties: Property[] = [
   },
 ];
 
+export const seedFaqs: FaqItem[] = [
+  {
+    question: 'How do I confirm availability?',
+    answer:
+      'Availability and property details are confirmed directly with our team. Send an enquiry or call us and we will talk through what is available.',
+  },
+  {
+    question: 'Why do listings show “Price on enquiry”?',
+    answer:
+      'Listings are illustrative category examples. Prices are confirmed directly with our team when you enquire about a property.',
+  },
+  {
+    question: 'Which locations do you cover?',
+    answer:
+      'Our focus is Redhill, Kiambu, with opportunities in Kiambu and Nairobi to explore. Speak with our team about locations that suit your plans.',
+  },
+  {
+    question: 'How do I start?',
+    answer:
+      'Start with a conversation — call us or send an enquiry and tell us what you are looking for. We will help you take the next step.',
+  },
+  {
+    question: 'Can you help with investment property?',
+    answer:
+      'Yes. We help investors consider opportunities with their goals and priorities in mind — without promises, pressure or one-size-fits-all answers.',
+  },
+];
+
+export const seedWhyPoints: WhyPoint[] = [
+  {
+    title: 'Thoughtful guidance',
+    text: 'Guidance at every step, focused on what matters to you.',
+  },
+  {
+    title: 'Clear communication',
+    text: 'Clear communication from the first conversation to your next step.',
+  },
+  {
+    title: 'No pressure',
+    text: 'No promises, pressure or one-size-fits-all answers.',
+  },
+  {
+    title: 'Local focus',
+    text: 'A familiar focus on Redhill, Kiambu, and the places around it.',
+  },
+];
+
 export const seedSite: SiteContent = {
   heroHeadline: 'Find a property that moves you forward.',
   heroCopy:
@@ -207,6 +266,8 @@ export const seedSite: SiteContent = {
   phoneHref: 'tel:0728072090',
   instagram: 'https://www.instagram.com/franicvillaproperties/',
   location: 'Redhill, Kiambu',
+  faqs: seedFaqs,
+  whyPoints: seedWhyPoints,
 };
 
 export const seedStore: StoreData = {

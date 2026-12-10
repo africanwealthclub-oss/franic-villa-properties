@@ -1,3 +1,5 @@
+// Admin dashboard — flat admin layout: sidebar on the left, content area
+// on the right. No public site header or footer is rendered here.
 'use client';
 
 import { FormEvent, useEffect, useState } from 'react';
@@ -8,11 +10,20 @@ import {
   CATEGORY_LABELS,
   type Category,
   type Enquiry,
+  type FaqItem,
   type Property,
   type SiteContent,
+  type WhyPoint,
 } from '../../lib/data';
 
-type Tab = 'properties' | 'site' | 'enquiries';
+type Tab = 'overview' | 'properties' | 'site' | 'enquiries';
+
+const TAB_TITLES: Record<Tab, string> = {
+  overview: 'Overview',
+  properties: 'Properties',
+  site: 'Site content',
+  enquiries: 'Enquiries',
+};
 
 const emptyProperty: Omit<Property, 'id' | 'images' | 'priceNote' | 'illustrative'> = {
   title: '',
@@ -25,13 +36,57 @@ const emptyProperty: Omit<Property, 'id' | 'images' | 'priceNote' | 'illustrativ
   image: '',
 };
 
+function MenuIcon({ name }: { name: Tab }) {
+  const common = {
+    width: 16,
+    height: 16,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  };
+  if (name === 'overview')
+    return (
+      <svg {...common}>
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
+      </svg>
+    );
+  if (name === 'properties')
+    return (
+      <svg {...common}>
+        <path d="M3 11l9-7 9 7" />
+        <path d="M5 10v10h14V10" />
+      </svg>
+    );
+  if (name === 'site')
+    return (
+      <svg {...common}>
+        <path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z" />
+      </svg>
+    );
+  return (
+    <svg {...common}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 7l9 6 9-6" />
+    </svg>
+  );
+}
+
 export default function AdminPage() {
   const [data, setData] = useStore();
   const [authed, setAuthed] = useState(false);
   const [email, setEmail] = useState(DEMO_EMAIL);
   const [password, setPassword] = useState(DEMO_PASSWORD);
   const [loginError, setLoginError] = useState('');
-  const [tab, setTab] = useState<Tab>('properties');
+  const [tab, setTab] = useState<Tab>('overview');
+  const [sideOpen, setSideOpen] = useState(false);
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     try {
@@ -112,73 +167,223 @@ export default function AdminPage() {
   }
 
   const newCount = data.enquiries.filter((e) => !e.read).length;
+  const menu: { id: Tab; label: string; count?: string }[] = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'properties', label: 'Properties', count: String(data.properties.length) },
+    { id: 'site', label: 'Site content' },
+    {
+      id: 'enquiries',
+      label: 'Enquiries',
+      count: newCount > 0 ? `${newCount} new` : undefined,
+    },
+  ];
+
+  function goTab(next: Tab) {
+    setTab(next);
+    setSideOpen(false);
+  }
 
   return (
     <div className="admin-shell">
-      <header className="admin-header">
-        <div className="admin-brand">
-          <img src={LOGO_SRC} alt="" />
+      <aside className={`admin-sidebar${sideOpen ? ' open' : ''}`} aria-label="Admin menu">
+        <div className="admin-side-brand">
+          <img src={LOGO_SRC} alt="Franic Villa Properties" />
           <span>
-            Franic Villa Properties <em>Admin</em>
+            Franic Villa <em>Properties</em>
           </span>
         </div>
-        <div className="admin-header-right">
-          <span className="admin-demo-pill">Demo</span>
-          <a className="admin-view-site" href="/" target="_blank" rel="noopener noreferrer">
-            View site ↗
+        <nav className="admin-menu">
+          {menu.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={tab === item.id ? 'admin-menu-active' : ''}
+              onClick={() => goTab(item.id)}
+              aria-current={tab === item.id ? 'page' : undefined}
+            >
+              <MenuIcon name={item.id} />
+              <span>{item.label}</span>
+              {item.count && <span className="tab-count">{item.count}</span>}
+            </button>
+          ))}
+        </nav>
+        <div className="admin-side-bottom">
+          <a href="/" target="_blank" rel="noopener noreferrer">
+            View live site <span aria-hidden="true">↗</span>
           </a>
-          <button type="button" className="admin-signout" onClick={signOut}>
+          <button type="button" onClick={signOut}>
             Sign out
           </button>
         </div>
-      </header>
-      <nav className="admin-tabs" aria-label="Admin sections">
-        <button
-          type="button"
-          className={tab === 'properties' ? 'tab-active' : ''}
-          onClick={() => setTab('properties')}
-        >
-          Properties <span className="tab-count">{data.properties.length}</span>
-        </button>
-        <button
-          type="button"
-          className={tab === 'site' ? 'tab-active' : ''}
-          onClick={() => setTab('site')}
-        >
-          Site content
-        </button>
-        <button
-          type="button"
-          className={tab === 'enquiries' ? 'tab-active' : ''}
-          onClick={() => setTab('enquiries')}
-        >
-          Enquiries{' '}
-          {newCount > 0 && <span className="tab-count tab-count-new">{newCount} new</span>}
-        </button>
-      </nav>
-      <main className="admin-main">
-        <div className="admin-kpis">
-          <div className="admin-kpi">
-            <strong>{data.properties.length}</strong>
-            <span>Properties listed</span>
+      </aside>
+      {sideOpen && (
+        <div
+          className="admin-side-backdrop"
+          aria-hidden="true"
+          onClick={() => setSideOpen(false)}
+        />
+      )}
+      <div className="admin-content">
+        <header className="admin-topbar">
+          <button
+            type="button"
+            className="admin-menu-btn"
+            onClick={() => setSideOpen(!sideOpen)}
+            aria-label={sideOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={sideOpen}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+          <h1>{TAB_TITLES[tab]}</h1>
+          <span className="admin-topbar-right">
+            <span className="admin-user">Admin</span>
+            <span className="admin-demo-pill">Demo</span>
+          </span>
+        </header>
+        <main className="admin-main">
+          {tab === 'overview' && (
+            <OverviewTab
+              data={data}
+              onGoTab={goTab}
+              onAddProperty={() => {
+                setTab('properties');
+                setAdding(true);
+              }}
+            />
+          )}
+          {tab === 'properties' && (
+            <PropertiesTab data={data} setData={setData} adding={adding} setAdding={setAdding} />
+          )}
+          {tab === 'site' && <SiteTab data={data} setData={setData} />}
+          {tab === 'enquiries' && <EnquiriesTab data={data} setData={setData} />}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function OverviewTab({
+  data,
+  onGoTab,
+  onAddProperty,
+}: {
+  data: ReturnType<typeof loadStore>;
+  onGoTab: (tab: Tab) => void;
+  onAddProperty: () => void;
+}) {
+  const newCount = data.enquiries.filter((e) => !e.read).length;
+  const recentEnquiries = data.enquiries.slice(0, 5);
+  const recentProperties = data.properties.slice(0, 5);
+
+  const fmtDate = (iso: string) => {
+    try {
+      return new Date(iso).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    } catch {
+      return iso;
+    }
+  };
+
+  return (
+    <div className="overview-wrap">
+      <div className="admin-kpis">
+        <div className="admin-kpi">
+          <strong>{data.properties.length}</strong>
+          <span>Properties listed</span>
+        </div>
+        <div className="admin-kpi">
+          <strong>{data.enquiries.length}</strong>
+          <span>Enquiries received</span>
+        </div>
+        <div className="admin-kpi">
+          <strong>{newCount}</strong>
+          <span>New enquiries</span>
+        </div>
+        <div className="admin-kpi">
+          <strong>{data.properties.filter((p) => p.category === 'residential').length}</strong>
+          <span>Residential</span>
+        </div>
+      </div>
+      <div className="overview-grid">
+        <section className="admin-card overview-card">
+          <div className="admin-card-head">
+            <div>
+              <h2>Recent enquiries</h2>
+              <p>Latest messages from the website.</p>
+            </div>
+            <button type="button" className="text-link" onClick={() => onGoTab('enquiries')}>
+              View all <span aria-hidden="true">↗</span>
+            </button>
           </div>
-          <div className="admin-kpi">
-            <strong>{data.enquiries.length}</strong>
-            <span>Enquiries received</span>
+          {recentEnquiries.length === 0 ? (
+            <p className="admin-empty">
+              No enquiries yet. When a visitor sends one from the website, it will appear here.
+            </p>
+          ) : (
+            <ul className="overview-list">
+              {recentEnquiries.map((e) => (
+                <li key={e.id} className={e.read ? '' : 'row-new'}>
+                  <span>
+                    <strong>{e.name}</strong>
+                    <small>{e.propertyTitle ?? 'General enquiry'}</small>
+                  </span>
+                  <span className="overview-date">{fmtDate(e.date)}</span>
+                  <span className="overview-status">{e.read ? 'Read' : 'New'}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="admin-card overview-card">
+          <div className="admin-card-head">
+            <div>
+              <h2>Recent properties</h2>
+              <p>Latest listings on the public website.</p>
+            </div>
+            <button type="button" className="text-link" onClick={() => onGoTab('properties')}>
+              View all <span aria-hidden="true">↗</span>
+            </button>
           </div>
-          <div className="admin-kpi">
-            <strong>{newCount}</strong>
-            <span>New enquiries</span>
-          </div>
-          <div className="admin-kpi">
-            <strong>{data.properties.filter((p) => p.category === 'residential').length}</strong>
-            <span>Residential</span>
+          <ul className="overview-list">
+            {recentProperties.map((p) => (
+              <li key={p.id}>
+                <span className="admin-prop">
+                  <img src={p.image} alt="" />
+                  <span>
+                    <strong>{p.title}</strong>
+                    <small>{p.locationLabel}</small>
+                  </span>
+                </span>
+                <span className="overview-status">{CATEGORY_LABELS[p.category]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+      <section className="admin-card overview-actions">
+        <div className="admin-card-head">
+          <div>
+            <h2>Quick actions</h2>
+            <p>Common updates, one click away.</p>
           </div>
         </div>
-        {tab === 'properties' && <PropertiesTab data={data} setData={setData} />}
-        {tab === 'site' && <SiteTab data={data} setData={setData} />}
-        {tab === 'enquiries' && <EnquiriesTab data={data} setData={setData} />}
-      </main>
+        <div className="quick-actions">
+          <button type="button" className="button button-pink" onClick={onAddProperty}>
+            + Add property
+          </button>
+          <button type="button" className="button button-ghost-dark" onClick={() => onGoTab('site')}>
+            Edit site content <span aria-hidden="true">→</span>
+          </button>
+          <a className="button button-ghost-dark" href="/" target="_blank" rel="noopener noreferrer">
+            View live site <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
     </div>
   );
 }
@@ -186,13 +391,16 @@ export default function AdminPage() {
 function PropertiesTab({
   data,
   setData,
+  adding,
+  setAdding,
 }: {
   data: ReturnType<typeof loadStore>;
   setData: (next: ReturnType<typeof loadStore>) => void;
+  adding: boolean;
+  setAdding: (next: boolean) => void;
 }) {
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<Property | null>(null);
-  const [adding, setAdding] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const perPage = 5;
   const pages = Math.max(1, Math.ceil(data.properties.length / perPage));
@@ -468,10 +676,14 @@ function SiteTab({
   setData: (next: ReturnType<typeof loadStore>) => void;
 }) {
   const [form, setForm] = useState<SiteContent>(data.site);
+  const [faqs, setFaqs] = useState<FaqItem[]>(data.site.faqs);
+  const [whyPoints, setWhyPoints] = useState<WhyPoint[]>(data.site.whyPoints);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     setForm(data.site);
+    setFaqs(data.site.faqs);
+    setWhyPoints(data.site.whyPoints);
   }, [data.site]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -479,7 +691,12 @@ function SiteTab({
     const digits = form.phone.replace(/\D/g, '');
     setData({
       ...data,
-      site: { ...form, phoneHref: digits ? `tel:${digits}` : form.phoneHref },
+      site: {
+        ...form,
+        faqs: faqs.filter((f) => f.question.trim()),
+        whyPoints: whyPoints.filter((w) => w.title.trim()),
+        phoneHref: digits ? `tel:${digits}` : form.phoneHref,
+      },
     });
     setSaved(true);
     window.setTimeout(() => setSaved(false), 2500);
@@ -492,7 +709,10 @@ function SiteTab({
       <div className="admin-card-head">
         <div>
           <h2>Site content</h2>
-          <p>Changes here update the homepage hero and contact details immediately.</p>
+          <p>
+            Changes here update the homepage hero, contact details, “Why Franic Villa” points and
+            FAQ answers immediately.
+          </p>
         </div>
         {saved && (
           <span className="admin-saved" role="status">
@@ -521,6 +741,94 @@ function SiteTab({
           <span>Instagram URL</span>
           <input value={form.instagram} onChange={(e) => set('instagram', e.target.value)} />
         </label>
+
+        <div className="span-2 admin-subhead">
+          <h3>Why Franic Villa</h3>
+          <p>These points appear on the homepage. Keep them short — one line each.</p>
+        </div>
+        {whyPoints.map((point, i) => (
+          <div key={i} className="span-2 admin-list-editor">
+            <label>
+              <span>Point {i + 1} — title</span>
+              <input
+                value={point.title}
+                onChange={(e) =>
+                  setWhyPoints(whyPoints.map((w, j) => (j === i ? { ...w, title: e.target.value } : w)))
+                }
+              />
+            </label>
+            <label>
+              <span>Point {i + 1} — text</span>
+              <input
+                value={point.text}
+                onChange={(e) =>
+                  setWhyPoints(whyPoints.map((w, j) => (j === i ? { ...w, text: e.target.value } : w)))
+                }
+              />
+            </label>
+            <button
+              type="button"
+              className="danger admin-remove-btn"
+              onClick={() => setWhyPoints(whyPoints.filter((_, j) => j !== i))}
+            >
+              Remove
+            </button>
+          </div>
+        ))}
+        <div className="span-2">
+          <button
+            type="button"
+            className="admin-add-small"
+            onClick={() => setWhyPoints([...whyPoints, { title: '', text: '' }])}
+          >
+            + Add a point
+          </button>
+        </div>
+
+        <div className="span-2 admin-subhead">
+          <h3>Frequently asked questions</h3>
+          <p>These answers appear on the homepage and the contact page.</p>
+        </div>
+        {faqs.map((faq, i) => (
+          <div key={i} className="span-2 admin-list-editor">
+            <label>
+              <span>Question {i + 1}</span>
+              <input
+                value={faq.question}
+                onChange={(e) =>
+                  setFaqs(faqs.map((f, j) => (j === i ? { ...f, question: e.target.value } : f)))
+                }
+              />
+            </label>
+            <label>
+              <span>Answer {i + 1}</span>
+              <textarea
+                rows={2}
+                value={faq.answer}
+                onChange={(e) =>
+                  setFaqs(faqs.map((f, j) => (j === i ? { ...f, answer: e.target.value } : f)))
+                }
+              />
+            </label>
+            <button
+              type="button"
+              className="danger admin-remove-btn"
+              onClick={() => setFaqs(faqs.filter((_, j) => j !== i))}
+            >
+              Remove
+            </button>
+          </div>
+        ))}
+        <div className="span-2">
+          <button
+            type="button"
+            className="admin-add-small"
+            onClick={() => setFaqs([...faqs, { question: '', answer: '' }])}
+          >
+            + Add a question
+          </button>
+        </div>
+
         <div className="modal-actions span-2">
           <button type="submit" className="button button-pink">
             Save site content

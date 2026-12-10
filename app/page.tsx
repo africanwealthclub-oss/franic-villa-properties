@@ -4,6 +4,8 @@ import { FormEvent, useState } from 'react';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import PropertyCard from '../components/PropertyCard';
+import FaqSection from '../components/FaqSection';
+import ProcessSteps from '../components/ProcessSteps';
 import { useStore } from '../lib/store';
 import { CATEGORY_COPY, type Category } from '../lib/data';
 
@@ -259,6 +261,30 @@ export default function HomePage() {
             </a>
           </div>
         </section>
+        <ProcessSteps />
+        <section className="section why-section" aria-label="Why Franic Villa">
+          <div className="section-top">
+            <div>
+              <p className="eyebrow">
+                <span /> WHY FRANIC VILLA
+              </p>
+              <h2>Property, with purpose.</h2>
+            </div>
+            <p className="section-intro">
+              What you can expect when you talk to us — whether you are buying, letting a business
+              grow, or thinking about the long view.
+            </p>
+          </div>
+          <div className="why-grid">
+            {data.site.whyPoints.map((point) => (
+              <article key={point.title} className="why-card">
+                <h3>{point.title}</h3>
+                <p>{point.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <FaqSection items={data.site.faqs} />
         <section className="contact-banner" id="contact">
           <div>
             <p className="eyebrow light">

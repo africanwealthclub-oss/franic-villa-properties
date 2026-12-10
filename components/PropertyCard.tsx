@@ -1,6 +1,12 @@
-import type { Property } from '../lib/data';
+import { CATEGORY_LABELS, type Property } from '../lib/data';
 
-export default function PropertyCard({ item }: { item: Property }) {
+export default function PropertyCard({
+  item,
+  featured = false,
+}: {
+  item: Property;
+  featured?: boolean;
+}) {
   return (
     <article className="property-card">
       <a
@@ -10,6 +16,7 @@ export default function PropertyCard({ item }: { item: Property }) {
       >
         <img src={item.image} alt={item.title} loading="lazy" />
         <span className="card-tag">{item.tag}</span>
+        {featured && <span className="featured-badge">Featured</span>}
       </a>
       <div className="card-body">
         <div className="card-meta">

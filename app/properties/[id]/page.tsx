@@ -209,8 +209,11 @@ export default function PropertyDetailPage() {
                 <p className="eyebrow">
                   <span /> KEEP EXPLORING
                 </p>
-                <h2>More {CATEGORY_LABELS[item.category].toLowerCase()} possibilities.</h2>
+                <h2>Similar properties.</h2>
               </div>
+              <a className="text-link" href="/properties">
+                View all properties <span aria-hidden="true">↗</span>
+              </a>
             </div>
             <div className="property-grid">
               {related.map((p) => (
