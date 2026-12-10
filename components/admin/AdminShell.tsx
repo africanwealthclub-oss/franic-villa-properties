@@ -1,9 +1,15 @@
-// Flat admin shell: sidebar on the left, content area on the right.
+// Flat admin shell: icon-only sidebar on desktop, bottom tab bar on mobile.
 // No public site header or footer is rendered anywhere under /admin.
 // Used by app/admin/layout.tsx, so every /admin/* page shares it.
+//
+// Session: the demo login is stored in localStorage (not sessionStorage) so
+// it survives reloads and new tabs, and all admin navigation uses Next.js
+// <Link> (client-side) so the shell never remounts and the login page can
+// never flash back when a menu item is clicked.
 'use client';
 
 import { FormEvent, ReactNode, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LOGO_SRC } from '../../lib/logo';
 import { DEMO_EMAIL, DEMO_PASSWORD, ADMIN_SESSION_KEY } from '../../lib/admin-auth';
@@ -11,14 +17,26 @@ import { useStore } from '../../lib/store';
 
 type MenuItem = { href: string; label: string; icon: string };
 
-// Flat menu, one list, no group headings — small type, fits one screen.
+// Flat menu, one list, no group headings. Icon-only on desktop.
 const MENU: MenuItem[] = [
   { href: '/admin', label: 'Overview', icon: 'overview' },
   { href: '/admin/properties', label: 'Properties', icon: 'properties' },
   { href: '/admin/enquiries', label: 'Enquiries', icon: 'enquiries' },
-  { href: '/admin/testimonials', label: 'Testimonials', icon: 'testimonials' },
   { href: '/admin/blog', label: 'Blog', icon: 'blog' },
-  { href: '/admin/agents', label: 'Agents', icon: 'agents' },
+  { href: '/admin/categories', label: 'Categories', icon: 'categories' },
+  { href: '/admin/contact', label: 'Contact info', icon: 'contact' },
+  { href: '/admin/settings', label: 'Settings', icon: 'settings' },
+];
+
+// Mobile bottom tabs: the most-used items + More for the rest.
+const TABS: MenuItem[] = [
+  { href: '/admin', label: 'Overview', icon: 'overview' },
+  { href: '/admin/properties', label: 'Properties', icon: 'properties' },
+  { href: '/admin/enquiries', label: 'Enquiries', icon: 'enquiries' },
+];
+
+const MORE_ITEMS: MenuItem[] = [
+  { href: '/admin/blog', label: 'Blog', icon: 'blog' },
   { href: '/admin/categories', label: 'Categories', icon: 'categories' },
   { href: '/admin/contact', label: 'Contact info', icon: 'contact' },
   { href: '/admin/settings', label: 'Settings', icon: 'settings' },
@@ -28,9 +46,7 @@ const TITLES: Record<string, string> = {
   '/admin': 'Overview',
   '/admin/properties': 'Properties',
   '/admin/enquiries': 'Enquiries',
-  '/admin/testimonials': 'Testimonials',
   '/admin/blog': 'Blog',
-  '/admin/agents': 'Agents',
   '/admin/categories': 'Categories',
   '/admin/contact': 'Contact info',
   '/admin/settings': 'Settings',
@@ -38,8 +54,8 @@ const TITLES: Record<string, string> = {
 
 function MenuIcon({ name }: { name: string }) {
   const common = {
-    width: 16,
-    height: 16,
+    width: 20,
+    height: 20,
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
@@ -71,28 +87,12 @@ function MenuIcon({ name }: { name: string }) {
           <path d="M5 4h4l2 5-2.5 1.5a12 12 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" />
         </svg>
       );
-    case 'testimonials':
-      return (
-        <svg {...common}>
-          <path d="M10 8H6a3 3 0 00-3 3v5h5v-4H6.5A1.5 1.5 0 016 10.5V8h4z" />
-          <path d="M21 8h-4a3 3 0 00-3 3v5h5v-4h-1.5a1.5 1.5 0 01-.5-1.5V8h4z" />
-        </svg>
-      );
     case 'blog':
       return (
         <svg {...common}>
           <path d="M6 3h9l4 4v14H6z" />
           <path d="M14 3v5h5" />
           <path d="M9 12h6M9 16h6" />
-        </svg>
-      );
-    case 'agents':
-      return (
-        <svg {...common}>
-          <circle cx="9" cy="8" r="3.2" />
-          <path d="M3.5 20a5.5 5.5 0 0111 0" />
-          <circle cx="17" cy="9" r="2.4" />
-          <path d="M15.5 14.5a4.5 4.5 0 015 3.5" />
         </svg>
       );
     case 'categories':
@@ -109,6 +109,30 @@ function MenuIcon({ name }: { name: string }) {
           <path d="M12 2.8l1 2.4 2.6-.6 1.5 2.1 2.6.7-.6 2.6 1.8 2-1.8 2 .6 2.6-2.6.7-1.5 2.1-2.6-.6-1 2.4-1-2.4-2.6.6-1.5-2.1-2.6-.7.6-2.6-1.8-2 1.8-2-.6-2.6 2.6-.7 1.5-2.1 2.6.6z" />
         </svg>
       );
+    case 'external':
+      return (
+        <svg {...common}>
+          <path d="M14 4h6v6" />
+          <path d="M20 4L11 13" />
+          <path d="M19 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1h5" />
+        </svg>
+      );
+    case 'logout':
+      return (
+        <svg {...common}>
+          <path d="M9 21H6a2 2 0 01-2-2V5a2 2 0 012-2h3" />
+          <path d="M16 17l5-5-5-5" />
+          <path d="M21 12H9" />
+        </svg>
+      );
+    case 'more':
+      return (
+        <svg {...common}>
+          <circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+          <circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none" />
+        </svg>
+      );
     default:
       return (
         <svg {...common}>
@@ -122,26 +146,37 @@ function MenuIcon({ name }: { name: string }) {
 export default function AdminShell({ children }: { children: ReactNode }) {
   const [data] = useStore();
   const [authed, setAuthed] = useState(false);
+  const [checked, setChecked] = useState(false);
   const [email, setEmail] = useState(DEMO_EMAIL);
   const [password, setPassword] = useState(DEMO_PASSWORD);
   const [loginError, setLoginError] = useState('');
-  const [sideOpen, setSideOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
 
   useEffect(() => {
     try {
-      if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') setAuthed(true);
+      // localStorage survives reloads and new tabs; a session saved under the
+      // old sessionStorage key is migrated once so nobody is signed out by
+      // the change.
+      if (localStorage.getItem(ADMIN_SESSION_KEY) === '1') {
+        setAuthed(true);
+      } else if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
+        localStorage.setItem(ADMIN_SESSION_KEY, '1');
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        setAuthed(true);
+      }
     } catch {
-      // ignore
+      // storage unavailable — demo keeps the login form
     }
+    setChecked(true);
   }, []);
 
   function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (email.trim().toLowerCase() === DEMO_EMAIL && password === DEMO_PASSWORD) {
       try {
-        sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+        localStorage.setItem(ADMIN_SESSION_KEY, '1');
       } catch {
         // ignore
       }
@@ -154,13 +189,23 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   function signOut() {
     try {
-      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      localStorage.removeItem(ADMIN_SESSION_KEY);
     } catch {
       // ignore
     }
     setAuthed(false);
-    setSideOpen(false);
+    setMoreOpen(false);
     router.push('/admin');
+  }
+
+  // Until the stored session has been checked, show a neutral loading state
+  // — never the login form — so a hard load can never flash the logo page.
+  if (!checked) {
+    return (
+      <main className="admin-loading" aria-busy="true">
+        <span>Loading admin…</span>
+      </main>
+    );
   }
 
   if (!authed) {
@@ -213,64 +258,54 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="admin-shell">
-      <aside className={`admin-sidebar${sideOpen ? ' open' : ''}`} aria-label="Admin menu">
+      <aside className="admin-sidebar" aria-label="Admin menu">
         <div className="admin-side-brand">
-          <img src={LOGO_SRC} alt={data.site.siteName} />
-          <span>{data.site.siteName}</span>
+          <img src={LOGO_SRC} alt="Franic Villa Properties" />
         </div>
         <nav className="admin-menu">
           {MENU.map((item) => {
             const active = pathname === item.href;
-            const count =
-              item.icon === 'properties'
-                ? String(data.properties.length)
-                : item.icon === 'enquiries' && newCount > 0
-                  ? `${newCount} new`
-                  : undefined;
+            const showDot = item.icon === 'enquiries' && newCount > 0;
             return (
-              <a
+              <Link
                 key={item.href}
                 href={item.href}
                 className={active ? 'admin-menu-active' : ''}
                 aria-current={active ? 'page' : undefined}
-                onClick={() => setSideOpen(false)}
+                aria-label={item.label}
+                title={item.label}
+                data-label={item.label}
               >
                 <MenuIcon name={item.icon} />
-                <span>{item.label}</span>
-                {count && <span className="tab-count">{count}</span>}
-              </a>
+                {showDot && <span className="nav-dot" aria-label={`${newCount} new enquiries`} />}
+              </Link>
             );
           })}
         </nav>
         <div className="admin-side-bottom">
-          <a href="/" target="_blank" rel="noopener noreferrer">
-            View live site <span aria-hidden="true">↗</span>
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View live site"
+            title="View live site"
+            data-label="View live site"
+          >
+            <MenuIcon name="external" />
           </a>
-          <button type="button" onClick={signOut}>
-            Sign out
+          <button
+            type="button"
+            onClick={signOut}
+            aria-label="Sign out"
+            title="Sign out"
+            data-label="Sign out"
+          >
+            <MenuIcon name="logout" />
           </button>
         </div>
       </aside>
-      {sideOpen && (
-        <div
-          className="admin-side-backdrop"
-          aria-hidden="true"
-          onClick={() => setSideOpen(false)}
-        />
-      )}
       <div className="admin-content">
         <header className="admin-topbar">
-          <button
-            type="button"
-            className="admin-menu-btn"
-            onClick={() => setSideOpen(!sideOpen)}
-            aria-label={sideOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={sideOpen}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
           <h1>{TITLES[pathname] ?? 'Admin'}</h1>
           <span className="admin-topbar-right">
             <span className="admin-user">Admin</span>
@@ -278,6 +313,73 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           </span>
         </header>
         <main className="admin-main">{children}</main>
+      </div>
+
+      <nav className="admin-tabsbar" aria-label="Admin menu">
+        {TABS.map((item) => {
+          const active = pathname === item.href;
+          const showDot = item.icon === 'enquiries' && newCount > 0;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={active ? 'admin-tab-active' : ''}
+              aria-current={active ? 'page' : undefined}
+            >
+              <span className="admin-tab-icon">
+                <MenuIcon name={item.icon} />
+                {showDot && <span className="nav-dot" aria-label={`${newCount} new enquiries`} />}
+              </span>
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMoreOpen(true)}
+          aria-expanded={moreOpen}
+          aria-label="More admin pages"
+        >
+          <span className="admin-tab-icon">
+            <MenuIcon name="more" />
+          </span>
+          <span>More</span>
+        </button>
+      </nav>
+
+      {moreOpen && (
+        <div className="admin-more-backdrop" aria-hidden="true" onClick={() => setMoreOpen(false)} />
+      )}
+      <div
+        className={`admin-more-sheet${moreOpen ? ' open' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="More admin pages"
+      >
+        <div className="admin-more-handle" aria-hidden="true" />
+        <p className="admin-more-title">More</p>
+        {MORE_ITEMS.map((item) => (
+          <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)}>
+            <MenuIcon name={item.icon} />
+            <span>{item.label}</span>
+          </Link>
+        ))}
+        <a href="/" target="_blank" rel="noopener noreferrer" onClick={() => setMoreOpen(false)}>
+          <MenuIcon name="external" />
+          <span>View live site</span>
+        </a>
+        <button type="button" onClick={signOut}>
+          <MenuIcon name="logout" />
+          <span>Sign out</span>
+        </button>
+        <button
+          type="button"
+          className="admin-more-close"
+          onClick={() => setMoreOpen(false)}
+          aria-label="Close menu"
+        >
+          Close
+        </button>
       </div>
     </div>
   );

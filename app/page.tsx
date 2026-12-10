@@ -19,6 +19,23 @@ const categorySections = (Object.keys(CATEGORY_COPY) as Category[]).map(
   }),
 );
 
+function excerpt(text: string, len = 160) {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return flat.length > len ? flat.slice(0, len).trimEnd() + '…' : flat;
+}
+
+function fmtDate(iso: string) {
+  try {
+    return new Date(iso).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  } catch {
+    return iso;
+  }
+}
+
 export default function HomePage() {
   const [data] = useStore();
   const [filters, setFilters] = useState({ category: 'all', location: 'all', purpose: 'all' });
@@ -311,6 +328,43 @@ export default function HomePage() {
                 </figure>
               ))}
             </div>
+          </section>
+        )}
+        {data.posts.length > 0 && (
+          <section className="section blog-section" aria-label="Latest from the blog">
+            <div className="section-top">
+              <div>
+                <p className="eyebrow">
+                  <span /> FROM THE BLOG
+                </p>
+                <h2>Latest from the blog.</h2>
+              </div>
+              <p className="section-intro">
+                Notes from the team — homes, business spaces and investing with purpose.
+              </p>
+            </div>
+            <div className="blog-grid">
+              {[...data.posts]
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .slice(0, 3)
+                .map((post) => (
+                  <article key={post.id} className="blog-card">
+                    <span className="blog-date">{fmtDate(post.date)}</span>
+                    <h3>
+                      <a href={`/blog/${post.slug}`}>{post.title}</a>
+                    </h3>
+                    <p>{excerpt(post.text)}</p>
+                    <a className="text-link" href={`/blog/${post.slug}`}>
+                      Read post <span aria-hidden="true">↗</span>
+                    </a>
+                  </article>
+                ))}
+            </div>
+            <p className="blog-more">
+              <a className="text-link" href="/blog">
+                View all posts <span aria-hidden="true">↗</span>
+              </a>
+            </p>
           </section>
         )}
         <section className="contact-banner" id="contact">

@@ -10,6 +10,7 @@ const LINKS = [
   { href: '/commercial', label: 'Commercial' },
   { href: '/investment', label: 'Investment' },
   { href: '/about', label: 'About us' },
+  { href: '/blog', label: 'Blog' },
   { href: '/contact', label: 'Contact' },
 ];
 
