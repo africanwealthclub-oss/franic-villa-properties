@@ -72,6 +72,13 @@ export default function ContactPage() {
               <p>Follow us on Instagram for the latest updates.</p>
             </div>
             <div className="contact-card">
+              <span className="contact-label">Email us</span>
+              <a className="contact-big" href={`mailto:${site.enquiryEmail}`}>
+                {site.enquiryEmail}
+              </a>
+              <p>Write to us about what you are looking for.</p>
+            </div>
+            <div className="contact-card">
               <span className="contact-label">Location</span>
               <span className="contact-big">{site.location}</span>
               <p>Kenya — a familiar place to begin exploring the possibilities.</p>

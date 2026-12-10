@@ -17,7 +17,7 @@ export function loadStore(): StoreData {
     const parsed = JSON.parse(raw) as StoreData;
     if (!parsed.properties || !parsed.site || !parsed.enquiries) return seedStore;
     // Merge site content with the seed so older saved stores (without the
-    // newer FAQ / Why fields) still get the defaults.
+    // newer fields) still get the defaults.
     return {
       ...parsed,
       site: {
@@ -28,6 +28,10 @@ export function loadStore(): StoreData {
           ? parsed.site.whyPoints
           : seedStore.site.whyPoints,
       },
+      categories: parsed.categories?.length ? parsed.categories : seedStore.categories,
+      testimonials: parsed.testimonials ?? [],
+      posts: parsed.posts ?? [],
+      agents: parsed.agents ?? [],
     };
   } catch {
     return seedStore;

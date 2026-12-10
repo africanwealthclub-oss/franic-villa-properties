@@ -8,7 +8,9 @@ export type Category = 'residential' | 'commercial' | 'investment';
 export type Property = {
   id: string;
   title: string;
-  category: Category;
+  // Category id — matches an entry in the store's categories list, which the
+  // admin can rename or extend. Labels are resolved with labelForCategory.
+  category: string;
   location: 'redhill' | 'kiambu' | 'nairobi' | 'all';
   locationLabel: string;
   purpose: 'buy' | 'invest';
@@ -20,15 +22,49 @@ export type Property = {
   illustrative: boolean;
 };
 
+export type CategoryItem = {
+  id: string;
+  label: string;
+};
+
+export type Testimonial = {
+  id: string;
+  quote: string;
+  name: string;
+  area: string;
+};
+
+export type BlogPost = {
+  id: string;
+  slug: string;
+  title: string;
+  text: string;
+  date: string;
+};
+
+export type Agent = {
+  id: string;
+  name: string;
+  role: string;
+  phone: string;
+  photo: string;
+  bio: string;
+};
+
 export type SiteContent = {
   heroHeadline: string;
   heroCopy: string;
   phone: string;
   phoneHref: string;
+  email: string;
   instagram: string;
   location: string;
   faqs: FaqItem[];
   whyPoints: WhyPoint[];
+  siteName: string;
+  tagline: string;
+  footerNote: string;
+  enquiryEmail: string;
 };
 
 export type FaqItem = {
@@ -56,6 +92,10 @@ export type StoreData = {
   properties: Property[];
   site: SiteContent;
   enquiries: Enquiry[];
+  categories: CategoryItem[];
+  testimonials: Testimonial[];
+  posts: BlogPost[];
+  agents: Agent[];
 };
 
 const img = (id: string) =>
@@ -66,6 +106,22 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   commercial: 'Commercial',
   investment: 'Investment',
 };
+
+// Resolve a category id to its current label from the admin-managed list,
+// falling back to the seed labels and then the id itself.
+export function labelForCategory(categories: CategoryItem[], id: string): string {
+  return (
+    categories.find((c) => c.id === id)?.label ??
+    (CATEGORY_LABELS as Record<string, string>)[id] ??
+    id
+  );
+}
+
+export const seedCategories: CategoryItem[] = [
+  { id: 'residential', label: 'Residential' },
+  { id: 'commercial', label: 'Commercial' },
+  { id: 'investment', label: 'Investment' },
+];
 
 export const CATEGORY_COPY: Record<
   Category,
@@ -264,14 +320,23 @@ export const seedSite: SiteContent = {
     'Discover residential, commercial and investment opportunities with thoughtful guidance at every step.',
   phone: '0728 072 090',
   phoneHref: 'tel:0728072090',
+  email: 'franicvillaproperties@gmail.com',
   instagram: 'https://www.instagram.com/franicvillaproperties/',
   location: 'Redhill, Kiambu',
   faqs: seedFaqs,
   whyPoints: seedWhyPoints,
+  siteName: 'Franic Villa Properties',
+  tagline: 'Property, with purpose.',
+  footerNote: 'Thoughtful guidance for your next property decision.',
+  enquiryEmail: 'franicvillaproperties@gmail.com',
 };
 
 export const seedStore: StoreData = {
   properties: seedProperties,
   site: seedSite,
   enquiries: [],
+  categories: seedCategories,
+  testimonials: [],
+  posts: [],
+  agents: [],
 };

@@ -6,7 +6,7 @@ import SiteHeader from '../../../components/SiteHeader';
 import SiteFooter from '../../../components/SiteFooter';
 import PropertyCard from '../../../components/PropertyCard';
 import { addEnquiry, useStore } from '../../../lib/store';
-import { CATEGORY_LABELS } from '../../../lib/data';
+import { labelForCategory } from '../../../lib/data';
 
 export default function PropertyDetailPage() {
   const params = useParams();
@@ -95,14 +95,14 @@ export default function PropertyDetailPage() {
             </div>
             <div className="detail-info">
               <p className="eyebrow">
-                <span /> {CATEGORY_LABELS[item.category].toUpperCase()} · {item.locationLabel.toUpperCase()}
+                <span /> {labelForCategory(data.categories, item.category).toUpperCase()} · {item.locationLabel.toUpperCase()}
               </p>
               <h1>{item.title}</h1>
               <p className="detail-desc">{item.description}</p>
               <dl className="detail-facts">
                 <div>
                   <dt>Category</dt>
-                  <dd>{CATEGORY_LABELS[item.category]}</dd>
+                  <dd>{labelForCategory(data.categories, item.category)}</dd>
                 </div>
                 <div>
                   <dt>Location</dt>

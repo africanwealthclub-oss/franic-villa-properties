@@ -1,4 +1,9 @@
-import { CATEGORY_LABELS, type Property } from '../lib/data';
+// Property card. The category label is resolved from the admin-managed
+// categories list, so a rename in /admin shows up here automatically.
+'use client';
+
+import { labelForCategory, type Property } from '../lib/data';
+import { useStore } from '../lib/store';
 
 export default function PropertyCard({
   item,
@@ -7,6 +12,8 @@ export default function PropertyCard({
   item: Property;
   featured?: boolean;
 }) {
+  const [data] = useStore();
+  const tag = labelForCategory(data.categories, item.category);
   return (
     <article className="property-card">
       <a
@@ -15,7 +22,7 @@ export default function PropertyCard({
         aria-label={`View ${item.title}`}
       >
         <img src={item.image} alt={item.title} loading="lazy" />
-        <span className="card-tag">{item.tag}</span>
+        <span className="card-tag">{tag}</span>
         {featured && <span className="featured-badge">Featured</span>}
       </a>
       <div className="card-body">

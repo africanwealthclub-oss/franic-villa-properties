@@ -5,7 +5,7 @@ import SiteHeader from '../../components/SiteHeader';
 import SiteFooter from '../../components/SiteFooter';
 import PropertyCard from '../../components/PropertyCard';
 import { useStore } from '../../lib/store';
-import { CATEGORY_LABELS } from '../../lib/data';
+import { labelForCategory } from '../../lib/data';
 
 type SortKey = 'newest' | 'title' | 'category';
 
@@ -29,8 +29,9 @@ export default function PropertiesPage() {
   if (sort === 'category')
     shown.sort(
       (a, b) =>
-        CATEGORY_LABELS[a.category].localeCompare(CATEGORY_LABELS[b.category]) ||
-        a.title.localeCompare(b.title),
+        labelForCategory(data.categories, a.category).localeCompare(
+          labelForCategory(data.categories, b.category),
+        ) || a.title.localeCompare(b.title),
     );
 
   return (
@@ -67,9 +68,11 @@ export default function PropertiesPage() {
                 onChange={(e) => setFilters({ ...filters, category: e.target.value })}
               >
                 <option value="all">Any property type</option>
-                <option value="residential">Residential</option>
-                <option value="commercial">Commercial</option>
-                <option value="investment">Investment</option>
+                {data.categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
               </select>
             </label>
             <label>

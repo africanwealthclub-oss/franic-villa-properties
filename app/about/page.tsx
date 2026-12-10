@@ -95,6 +95,36 @@ export default function AboutPage() {
           </div>
         </section>
         <ProcessSteps />
+        {data.agents.length > 0 && (
+          <section className="section team-section" aria-label="Our team">
+            <div className="section-top">
+              <div>
+                <p className="eyebrow">
+                  <span /> THE TEAM
+                </p>
+                <h2>People you can talk to.</h2>
+              </div>
+              <p className="section-intro">
+                The team behind Franic Villa Properties — start with a conversation.
+              </p>
+            </div>
+            <div className="team-grid">
+              {data.agents.map((agent) => (
+                <article key={agent.id} className="team-card">
+                  {agent.photo && <img src={agent.photo} alt={agent.name} loading="lazy" />}
+                  <h3>{agent.name}</h3>
+                  <p className="team-role">{agent.role}</p>
+                  <p>{agent.bio}</p>
+                  {agent.phone && (
+                    <a className="text-link" href={`tel:${agent.phone.replace(/\D/g, '')}`}>
+                      Call {agent.phone} <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
         <section className="location-band">
           <div className="location-photo" role="img" aria-label="Green landscape and open countryside" />
           <div className="location-copy">

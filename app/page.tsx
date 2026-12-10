@@ -76,7 +76,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="hero-note">
-            <span>PROPERTY, WITH PURPOSE</span>
+            <span>{site.tagline.toUpperCase()}</span>
             <span>Kenya · {site.location}</span>
           </div>
         </section>
@@ -90,9 +90,11 @@ export default function HomePage() {
                 onChange={(e) => setFilters({ ...filters, category: e.target.value })}
               >
                 <option value="all">Any property type</option>
-                <option value="residential">Residential</option>
-                <option value="commercial">Commercial</option>
-                <option value="investment">Investment</option>
+                {data.categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="search-field">
@@ -285,6 +287,32 @@ export default function HomePage() {
           </div>
         </section>
         <FaqSection items={data.site.faqs} />
+        {data.testimonials.length > 0 && (
+          <section className="section testimonials-section" aria-label="What clients say">
+            <div className="section-top">
+              <div>
+                <p className="eyebrow">
+                  <span /> IN THEIR WORDS
+                </p>
+                <h2>What clients say.</h2>
+              </div>
+              <p className="section-intro">
+                Words from people we have helped find their place.
+              </p>
+            </div>
+            <div className="testimonials-grid">
+              {data.testimonials.map((t) => (
+                <figure key={t.id} className="testimonial-card">
+                  <blockquote>“{t.quote}”</blockquote>
+                  <figcaption>
+                    <strong>{t.name}</strong>
+                    <span>{t.area}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
         <section className="contact-banner" id="contact">
           <div>
             <p className="eyebrow light">
